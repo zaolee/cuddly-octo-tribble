@@ -1,0 +1,23 @@
+# 지정한 시각에 이 저장소(=청첩장 사이트)를 통째로 삭제합니다.
+# 필요: 저장소 Settings → Secrets and variables → Actions 에 DELETE_TOKEN 등록
+name: auto-delete
+
+on:
+  schedule:
+    # GitHub cron 은 UTC 기준. 아래는 2026-12-20 00:00 KST (= 12-19 15:00 UTC)
+    - cron: "0 15 19 12 *"
+  workflow_dispatch:        # Actions 탭에서 수동 실행도 가능 (누르면 즉시 삭제됨!)
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete this repository
+        env:
+          GH_TOKEN: ${{ secrets.DELETE_TOKEN }}
+        run: |
+          curl -fsS -X DELETE \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}"
